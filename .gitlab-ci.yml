@@ -12,6 +12,14 @@ cache:
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
 
+  POSTGRES_DB: testdb
+  POSTGRES_USER: test
+  POSTGRES_PASSWORD: test
+
+services:
+  - name: postgres:15
+    alias: postgres
+
 build:
   stage: build
   script:
