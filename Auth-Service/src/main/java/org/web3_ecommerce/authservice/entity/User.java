@@ -1,4 +1,4 @@
-package org.web3_ecommerce.authservice.model;
+package org.web3_ecommerce.authservice.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
