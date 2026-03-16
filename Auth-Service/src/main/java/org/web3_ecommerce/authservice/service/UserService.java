@@ -1,7 +1,7 @@
 package org.web3_ecommerce.authservice.service;
 
-import org.web3_ecommerce.authservice.model.User;
-import org.web3_ecommerce.authservice.model.Role;
+import org.web3_ecommerce.authservice.entity.User;
+import org.web3_ecommerce.authservice.entity.Role;
 import org.web3_ecommerce.authservice.repo.UserRepository;
 
 import lombok.RequiredArgsConstructor;

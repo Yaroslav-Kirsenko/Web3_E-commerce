@@ -3,7 +3,7 @@ package org.web3_ecommerce.authservice.repo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import org.web3_ecommerce.authservice.model.User;
+import org.web3_ecommerce.authservice.entity.User;
 
 import java.util.Optional;
 

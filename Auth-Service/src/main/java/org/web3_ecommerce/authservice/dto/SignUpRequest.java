@@ -1,15 +1,25 @@
 package org.web3_ecommerce.authservice.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
-import org.web3_ecommerce.authservice.model.Role;
 
 @Data
 public class SignUpRequest {
 
-    private Long id;
+    @NotBlank(message = "Not null")
     private String name;
-    private String LastName;
+
+    @NotBlank(message = "Not null")
+    private String lastName;
+
+    @NotBlank(message = "Not null")
+    @Email(message = "Email must be user@example.com")
     private String email;
+
+    @NotBlank(message = "Not null")
+    @Size(min = 8, max = 255, message = "Size password min 8!")
     private String password;
-    private Role role;
+
 }

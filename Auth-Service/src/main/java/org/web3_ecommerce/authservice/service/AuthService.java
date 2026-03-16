@@ -1,45 +1,62 @@
 package org.web3_ecommerce.authservice.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.web3_ecommerce.authservice.dto.*;
-import org.web3_ecommerce.authservice.model.User;
-import org.web3_ecommerce.authservice.repo.UserRepository;
+import org.web3_ecommerce.authservice.entity.Role;
+import org.web3_ecommerce.authservice.entity.User;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-
-    private final UserRepository UserRepository;
+    private final UserService userService;
+    private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService JwtService;
+    private final AuthenticationManager authenticationManager;
 
-    public JWTAuthResponse signup(SignUpRequest request) {
+    /**
+     * Регистрация пользователя
+     *
+     * @param request данные пользователя
+     * @return токен
+     */
+    public JwtAuthenticationResponse signUp(SignUpRequest request) {
 
-        User user = User.builder()
+        var user = User.builder()
+                .name(request.getName())
+                .lastName(request.getLastName())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
+                .role(Role.ROLE_USER)
                 .build();
 
-        UserRepository.save(user);
+        userService.create(user);
 
-        String token = JwtService.generateToken(user.getEmail());
-
-        return new JWTAuthResponse(token);
+        var jwt = jwtService.generateToken(user);
+        return new JwtAuthenticationResponse(jwt);
     }
 
-    public JWTAuthResponse signin(SignInRequest request) {
+    /**
+     * Аутентификация пользователя
+     *
+     * @param request данные пользователя
+     * @return токен
+     */
+    public JwtAuthenticationResponse signIn(SignInRequest request) {
+        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
+                request.getEmail(),
+                request.getPassword()
+        ));
 
-        User user = UserRepository.findByEmail(request.getEmail())
-                .orElseThrow();
+        var user = userService
+                .userDetailsService()
+                .loadUserByUsername(request.getEmail());
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid password");
-        }
-
-        String token = JwtService.generateToken(user.getEmail());
-
-        return new JWTAuthResponse(token);
+        var jwt = jwtService.generateToken(user);
+        return new JwtAuthenticationResponse(jwt);
     }
+
 }
