@@ -33,9 +33,9 @@ test:
     when: always
     reports:
       junit:
-        - **/target/surefire-reports/TEST-*.xml
+        - "**/target/surefire-reports/TEST-*.xml"
     paths:
-      - **/target/surefire-reports/
+      - "**/target/surefire-reports/"
 
 package:
   stage: package
@@ -43,4 +43,4 @@ package:
     - mvn package -DskipTests
   artifacts:
     paths:
-      - **/target/*.jar
+      - "**/target/*.jar"
