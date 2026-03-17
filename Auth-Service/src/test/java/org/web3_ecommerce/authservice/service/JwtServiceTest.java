@@ -17,7 +17,7 @@ class JwtServiceTest {
 
     private User testUser;
 
-    private String testKey = "dGVzdC1zZWNyZXQta2V5LXRlc3Qtc2VjcmV0LWtleS10ZXN0LXNlY3JldC1rZXk=";
+    private String testKey = "dGVzdC1zZWNyZXQta2V5LXRlc3Qtc2VjcmV0LWtleS10ZXN0LXNlY3JldC1rZXk";
 
     @BeforeEach
     void setUp() {
