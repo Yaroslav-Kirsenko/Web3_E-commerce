@@ -7,6 +7,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.web3_ecommerce.authservice.config.JwtAuthenticationFilter;
 import org.web3_ecommerce.authservice.dto.JwtAuthenticationResponse;
 import org.web3_ecommerce.authservice.dto.SignInRequest;
 import org.web3_ecommerce.authservice.dto.SignUpRequest;
@@ -32,6 +33,15 @@ class AuthControllerTest {
 
     @MockBean
     private AuthService authService;
+
+    @MockBean
+    private JwtService jwtService;
+
+    @MockBean
+    private UserService userService;
+
+    @MockBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Test
     @WithMockUser
