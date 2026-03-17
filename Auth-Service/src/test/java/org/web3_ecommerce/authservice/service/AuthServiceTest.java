@@ -38,11 +38,11 @@ class AuthServiceTest {
     @InjectMocks
     private AuthService authService;
 
-    private User testUser;
+    private User user;
 
     @BeforeEach
     void setUp() {
-        testUser = User.builder()
+        user = User.builder()
                 .id(1L)
                 .name("John")
                 .lastName("Doe")
@@ -61,7 +61,7 @@ class AuthServiceTest {
         request.setPassword("raw_password");
 
         when(passwordEncoder.encode("raw_password")).thenReturn("encoded_password");
-        when(userService.create(any(User.class))).thenReturn(testUser);
+        when(userService.create(any(User.class))).thenReturn(user);
         when(jwtService.generateToken(any(User.class))).thenReturn("mocked_jwt_token");
 
         JwtAuthenticationResponse response = authService.signUp(request);
@@ -82,8 +82,8 @@ class AuthServiceTest {
         UserDetailsService uds = mock(UserDetailsService.class);
 
         when(userService.userDetailsService()).thenReturn(uds);
-        when(uds.loadUserByUsername("john@example.com")).thenReturn(testUser);
-        when(jwtService.generateToken(testUser)).thenReturn("mocked_jwt_token");
+        when(uds.loadUserByUsername("john@example.com")).thenReturn(user);
+        when(jwtService.generateToken(user)).thenReturn("mocked_jwt_token");
 
         JwtAuthenticationResponse response = authService.signIn(request);
 
@@ -91,7 +91,7 @@ class AuthServiceTest {
         assertEquals("mocked_jwt_token", response.getToken());
         verify(authenticationManager).authenticate(
                 any(UsernamePasswordAuthenticationToken.class));
-        verify(jwtService).generateToken(testUser);
+        verify(jwtService).generateToken(user);
     }
 
     @Test

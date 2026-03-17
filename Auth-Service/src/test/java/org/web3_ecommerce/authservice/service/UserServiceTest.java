@@ -13,7 +13,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.web3_ecommerce.authservice.entity.Role;
 import org.web3_ecommerce.authservice.entity.User;
 import org.web3_ecommerce.authservice.repo.UserRepository;
-import org.web3_ecommerce.authservice.service.UserService;
 
 import java.util.Optional;
 
@@ -29,11 +28,11 @@ class UserServiceTest {
     @InjectMocks
     private UserService userService;
 
-    private User testUser;
+    private User user;
 
     @BeforeEach
     void setUp() {
-        testUser = User.builder()
+        user = User.builder()
                 .id(1L)
                 .name("John")
                 .lastName("Doe")
@@ -44,45 +43,45 @@ class UserServiceTest {
     }
 
     @Test
-    void save_ShouldReturnSavedUser() {
-        when(repository.save(testUser)).thenReturn(testUser);
+    void saveShouldReturnSavedUser() {
+        when(repository.save(user)).thenReturn(user);
 
-        User result = userService.save(testUser);
+        User result = userService.save(user);
 
-        assertEquals(testUser, result);
-        verify(repository, times(1)).save(testUser);
+        assertEquals(user, result);
+        verify(repository, times(1)).save(user);
     }
 
     @Test
-    void create_WhenEmailNotExists_ShouldCreateUser() {
-        when(repository.existsByEmail(testUser.getEmail())).thenReturn(false);
-        when(repository.save(testUser)).thenReturn(testUser);
+    void createWhenEmailNotExistsShouldCreateUser() {
+        when(repository.existsByEmail(user.getEmail())).thenReturn(false);
+        when(repository.save(user)).thenReturn(user);
 
-        User result = userService.create(testUser);
+        User result = userService.create(user);
 
-        assertEquals(testUser, result);
-        verify(repository).existsByEmail(testUser.getEmail());
-        verify(repository).save(testUser);
+        assertEquals(user, result);
+        verify(repository).existsByEmail(user.getEmail());
+        verify(repository).save(user);
     }
 
     @Test
-    void create_WhenEmailExists_ShouldThrowRuntimeException() {
-        when(repository.existsByEmail(testUser.getEmail())).thenReturn(true);
+    void createWhenEmailExistsShouldThrowRuntimeException() {
+        when(repository.existsByEmail(user.getEmail())).thenReturn(true);
 
         RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> userService.create(testUser));
+                () -> userService.create(user));
 
-        assertEquals("Пользователь с таким email уже существует", ex.getMessage());
+        assertEquals("Пользователь с таким email уже существует", ex.getMessage()); // вместо этого юзаешь log
         verify(repository, never()).save(any());
     }
 
     @Test
     void getByEmail_WhenUserExists_ShouldReturnUser() {
-        when(repository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
+        when(repository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
-        User result = userService.getByEmail(testUser.getEmail());
+        User result = userService.getByEmail(user.getEmail());
 
-        assertEquals(testUser, result);
+        assertEquals(user, result);
     }
 
     @Test
@@ -95,12 +94,12 @@ class UserServiceTest {
 
     @Test
     void userDetailsService_ShouldLoadUserByEmail() {
-        when(repository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
+        when(repository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
         var uds = userService.userDetailsService();
-        var result = uds.loadUserByUsername(testUser.getEmail());
+        var result = uds.loadUserByUsername(user.getEmail());
 
-        assertEquals(testUser.getEmail(), result.getUsername());
+        assertEquals(user.getEmail(), result.getUsername());
     }
 
     @Test
@@ -109,14 +108,14 @@ class UserServiceTest {
         SecurityContext securityContext = mock(SecurityContext.class);
 
         when(securityContext.getAuthentication()).thenReturn(authentication);
-        when(authentication.getName()).thenReturn(testUser.getEmail());
-        when(repository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
+        when(authentication.getName()).thenReturn(user.getEmail());
+        when(repository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
         SecurityContextHolder.setContext(securityContext);
 
         User result = userService.getCurrentUser();
 
-        assertEquals(testUser, result);
+        assertEquals(user, result);
     }
 
     @Test
@@ -125,15 +124,15 @@ class UserServiceTest {
         SecurityContext securityContext = mock(SecurityContext.class);
 
         when(securityContext.getAuthentication()).thenReturn(authentication);
-        when(authentication.getName()).thenReturn(testUser.getEmail());
-        when(repository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
-        when(repository.save(testUser)).thenReturn(testUser);
+        when(authentication.getName()).thenReturn(user.getEmail());
+        when(repository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(repository.save(user)).thenReturn(user);
 
         SecurityContextHolder.setContext(securityContext);
 
         userService.getAdmin();
 
-        assertEquals(Role.ROLE_ADMIN, testUser.getRole());
-        verify(repository).save(testUser);
+        assertEquals(Role.ROLE_ADMIN, user.getRole());
+        verify(repository).save(user);
     }
 }

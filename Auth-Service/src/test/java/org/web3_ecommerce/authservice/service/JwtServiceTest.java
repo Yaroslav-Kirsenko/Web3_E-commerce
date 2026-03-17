@@ -7,7 +7,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.web3_ecommerce.authservice.entity.Role;
 import org.web3_ecommerce.authservice.entity.User;
-import org.web3_ecommerce.authservice.service.JwtService;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,14 +17,12 @@ class JwtServiceTest {
 
     private User testUser;
 
-    // Base64-encoded 256-bit ключ для тестов
-    private static final String TEST_KEY =
-            "dGVzdC1zZWNyZXQta2V5LXRlc3Qtc2VjcmV0LWtleS10ZXN0LXNlY3JldC1rZXk=";
+    private String testKey = "dGVzdC1zZWNyZXQta2V5LXRlc3Qtc2VjcmV0LWtleS10ZXN0LXNlY3JldC1rZXk=";
 
     @BeforeEach
     void setUp() {
         jwtService = new JwtService();
-        ReflectionTestUtils.setField(jwtService, "jwtSigningKey", TEST_KEY);
+        ReflectionTestUtils.setField(jwtService, "jwtSigningKey", testKey);
 
         testUser = User.builder()
                 .id(1L)

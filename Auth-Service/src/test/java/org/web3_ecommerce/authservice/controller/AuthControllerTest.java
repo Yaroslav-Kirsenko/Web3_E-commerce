@@ -33,12 +33,6 @@ class AuthControllerTest {
     @MockBean
     private AuthService authService;
 
-    @MockBean
-    private JwtService jwtService;
-
-    @MockBean
-    private UserService userService;
-
     @Test
     @WithMockUser
     void signUp_ShouldReturn200AndToken() throws Exception {
