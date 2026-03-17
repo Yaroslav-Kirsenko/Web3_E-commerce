@@ -39,7 +39,6 @@ class AuthControllerTest {
     @MockBean
     private UserService userService;
 
-    // POST /auth/sign-up — успешная регистрация
     @Test
     @WithMockUser
     void signUp_ShouldReturn200AndToken() throws Exception {
@@ -61,7 +60,6 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.token").value("mocked_token"));
     }
 
-    // POST /auth/sign-in — успешная аутентификация
     @Test
     @WithMockUser
     void signIn_ShouldReturn200AndToken() throws Exception {
@@ -81,7 +79,6 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.token").value("mocked_token"));
     }
 
-    // POST /auth/sign-up — невалидное тело запроса
     @Test
     @WithMockUser
     void signUp_WithEmptyBody_ShouldReturn400() throws Exception {
@@ -92,7 +89,6 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // POST /auth/sign-in — невалидное тело запроса
     @Test
     @WithMockUser
     void signIn_WithEmptyBody_ShouldReturn400() throws Exception {

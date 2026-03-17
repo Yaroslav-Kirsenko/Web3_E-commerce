@@ -37,7 +37,6 @@ class JwtServiceTest {
                 .build();
     }
 
-    // generateToken() — возвращает непустой токен
     @Test
     void generateToken_ShouldReturnNonEmptyToken() {
         String token = jwtService.generateToken(testUser);
@@ -46,7 +45,6 @@ class JwtServiceTest {
         assertFalse(token.isEmpty());
     }
 
-    // extractUserName() — извлекает email из токена
     @Test
     void extractUserName_ShouldReturnEmail() {
         String token = jwtService.generateToken(testUser);
@@ -56,7 +54,6 @@ class JwtServiceTest {
         assertEquals(testUser.getEmail(), username);
     }
 
-    // isTokenValid() — валидный токен
     @Test
     void isTokenValid_WithValidToken_ShouldReturnTrue() {
         String token = jwtService.generateToken(testUser);
@@ -66,7 +63,6 @@ class JwtServiceTest {
         assertTrue(isValid);
     }
 
-    // isTokenValid() — чужой токен
     @Test
     void isTokenValid_WithWrongUser_ShouldReturnFalse() {
         User anotherUser = User.builder()
@@ -85,7 +81,6 @@ class JwtServiceTest {
         assertFalse(isValid);
     }
 
-    // extractAllClaims() — содержит кастомные поля
     @Test
     void extractAllClaims_ShouldContainCustomFields() {
         String token = jwtService.generateToken(testUser);

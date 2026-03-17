@@ -43,7 +43,6 @@ class UserServiceTest {
                 .build();
     }
 
-    // save()
     @Test
     void save_ShouldReturnSavedUser() {
         when(repository.save(testUser)).thenReturn(testUser);
@@ -54,7 +53,6 @@ class UserServiceTest {
         verify(repository, times(1)).save(testUser);
     }
 
-    // create() — успех
     @Test
     void create_WhenEmailNotExists_ShouldCreateUser() {
         when(repository.existsByEmail(testUser.getEmail())).thenReturn(false);
@@ -67,7 +65,6 @@ class UserServiceTest {
         verify(repository).save(testUser);
     }
 
-    // create() — дубликат email
     @Test
     void create_WhenEmailExists_ShouldThrowRuntimeException() {
         when(repository.existsByEmail(testUser.getEmail())).thenReturn(true);
@@ -79,7 +76,6 @@ class UserServiceTest {
         verify(repository, never()).save(any());
     }
 
-    // getByEmail() — найден
     @Test
     void getByEmail_WhenUserExists_ShouldReturnUser() {
         when(repository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
@@ -89,7 +85,6 @@ class UserServiceTest {
         assertEquals(testUser, result);
     }
 
-    // getByEmail() — не найден
     @Test
     void getByEmail_WhenUserNotFound_ShouldThrowUsernameNotFoundException() {
         when(repository.findByEmail("unknown@example.com")).thenReturn(Optional.empty());
@@ -98,7 +93,6 @@ class UserServiceTest {
                 () -> userService.getByEmail("unknown@example.com"));
     }
 
-    // userDetailsService()
     @Test
     void userDetailsService_ShouldLoadUserByEmail() {
         when(repository.findByEmail(testUser.getEmail())).thenReturn(Optional.of(testUser));
@@ -109,7 +103,6 @@ class UserServiceTest {
         assertEquals(testUser.getEmail(), result.getUsername());
     }
 
-    // getCurrentUser()
     @Test
     void getCurrentUser_ShouldReturnAuthenticatedUser() {
         Authentication authentication = mock(Authentication.class);
@@ -126,7 +119,6 @@ class UserServiceTest {
         assertEquals(testUser, result);
     }
 
-    // getAdmin()
     @Test
     void getAdmin_ShouldSetRoleAdmin() {
         Authentication authentication = mock(Authentication.class);

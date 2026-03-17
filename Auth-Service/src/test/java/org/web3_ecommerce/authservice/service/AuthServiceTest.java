@@ -52,7 +52,6 @@ class AuthServiceTest {
                 .build();
     }
 
-    // signUp() — успешная регистрация
     @Test
     void signUp_ShouldCreateUserAndReturnToken() {
         SignUpRequest request = new SignUpRequest();
@@ -74,7 +73,6 @@ class AuthServiceTest {
         verify(jwtService).generateToken(any(User.class));
     }
 
-    // signIn() — успешная аутентификация
     @Test
     void signIn_ShouldAuthenticateAndReturnToken() {
         SignInRequest request = new SignInRequest();
@@ -96,7 +94,6 @@ class AuthServiceTest {
         verify(jwtService).generateToken(testUser);
     }
 
-    // signIn() — неверные данные
     @Test
     void signIn_WithInvalidCredentials_ShouldThrowException() {
         SignInRequest request = new SignInRequest();
