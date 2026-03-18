@@ -14,8 +14,6 @@ import org.web3_ecommerce.authservice.entity.TokenType;
 import org.web3_ecommerce.authservice.entity.User;
 import org.web3_ecommerce.authservice.repo.TokenRepository;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -38,8 +36,7 @@ public class AuthService {
         userService.create(user);
 
         var jwt = jwtService.generateToken(user);
-        revokeAllUserTokens(user.getId());
-        saveUserToken(user, jwt);
+        saveOrUpdateUserToken(user, jwt);
 
         return new JwtAuthenticationResponse(jwt);
     }
@@ -57,14 +54,25 @@ public class AuthService {
                 .loadUserByUsername(request.getEmail());
 
         var jwt = jwtService.generateToken(user);
-
-        revokeAllUserTokens(user.getId());
-        saveUserToken(user, jwt);
+        saveOrUpdateUserToken(user, jwt);
 
         return new JwtAuthenticationResponse(jwt);
     }
 
-    private void saveUserToken(User user, String jwtToken) {
+    private void saveOrUpdateUserToken(User user, String jwtToken) {
+        var existingToken = tokenRepository.findByUserIdAndRevokedFalse(user.getId())
+                .stream()
+                .findFirst();
+
+        if (existingToken.isPresent()) {
+            Token token = existingToken.get();
+            token.setToken(jwtToken);
+            token.setRevoked(false);
+            token.setTokenType(TokenType.BEARER);
+            tokenRepository.save(token);
+            return;
+        }
+
         var token = Token.builder()
                 .user(user)
                 .token(jwtToken)
@@ -73,16 +81,5 @@ public class AuthService {
                 .build();
 
         tokenRepository.save(token);
-    }
-
-    private void revokeAllUserTokens(Long userId) {
-        List<Token> validUserTokens = tokenRepository.findByUserIdAndRevokedFalse(userId);
-
-        if (validUserTokens.isEmpty()) {
-            return;
-        }
-
-        validUserTokens.forEach(token -> token.setRevoked(true));
-        tokenRepository.saveAll(validUserTokens);
     }
 }
