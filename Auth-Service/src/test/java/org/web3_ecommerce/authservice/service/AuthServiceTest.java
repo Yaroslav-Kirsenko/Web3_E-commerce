@@ -1,20 +1,24 @@
 package org.web3_ecommerce.authservice.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.web3_ecommerce.authservice.dto.JwtAuthenticationResponse;
 import org.web3_ecommerce.authservice.dto.SignInRequest;
 import org.web3_ecommerce.authservice.dto.SignUpRequest;
 import org.web3_ecommerce.authservice.entity.Role;
 import org.web3_ecommerce.authservice.entity.User;
+
+import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -39,53 +43,64 @@ class AuthServiceTest {
     private AuthService authService;
 
     private User user;
+    private SignUpRequest signUpRequest;
+    private SignInRequest signInRequest;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+
+        // Читаем данные из JSON файла
+        var resource = new ClassPathResource("data/user.json");
+        var userData = mapper.readTree(resource.getInputStream());
+
+        // Строим User из JSON
         user = User.builder()
-                .id(1L)
-                .name("John")
-                .lastName("Doe")
-                .email("john@example.com")
+                .id(userData.get("id").asLong())
+                .name(userData.get("name").asText())
+                .lastName(userData.get("lastName").asText())
+                .email(userData.get("email").asText())
                 .password("encoded_password")
-                .role(Role.ROLE_USER)
+                .role(Role.valueOf(userData.get("role").asText()))
                 .build();
+
+        // Строим SignUpRequest из JSON
+        signUpRequest = new SignUpRequest();
+        signUpRequest.setName(userData.get("name").asText());
+        signUpRequest.setLastName(userData.get("lastName").asText());
+        signUpRequest.setEmail(userData.get("email").asText());
+        signUpRequest.setPassword(userData.get("password").asText());
+
+        // Строим SignInRequest из JSON
+        signInRequest = new SignInRequest();
+        signInRequest.setEmail(userData.get("email").asText());
+        signInRequest.setPassword(userData.get("password").asText());
     }
 
     @Test
     void signUpShouldCreateUserAndReturnToken() {
-        SignUpRequest request = new SignUpRequest();
-        request.setName("John");
-        request.setLastName("Doe");
-        request.setEmail("john@example.com");
-        request.setPassword("raw_password");
-
-        when(passwordEncoder.encode("raw_password")).thenReturn("encoded_password");
+        when(passwordEncoder.encode(signUpRequest.getPassword())).thenReturn("encoded_password");
         when(userService.create(any(User.class))).thenReturn(user);
         when(jwtService.generateToken(any(User.class))).thenReturn("mocked_jwt_token");
 
-        JwtAuthenticationResponse response = authService.signUp(request);
+        JwtAuthenticationResponse response = authService.signUp(signUpRequest);
 
         assertNotNull(response);
         assertEquals("mocked_jwt_token", response.getToken());
-        verify(passwordEncoder).encode("raw_password");
+        verify(passwordEncoder).encode(signUpRequest.getPassword());
         verify(userService).create(any(User.class));
         verify(jwtService).generateToken(any(User.class));
     }
 
     @Test
     void signInShouldAuthenticateAndReturnToken() {
-        SignInRequest request = new SignInRequest();
-        request.setEmail("john@example.com");
-        request.setPassword("raw_password");
-
         UserDetailsService uds = mock(UserDetailsService.class);
 
         when(userService.userDetailsService()).thenReturn(uds);
-        when(uds.loadUserByUsername("john@example.com")).thenReturn(user);
+        when(uds.loadUserByUsername(signInRequest.getEmail())).thenReturn(user);
         when(jwtService.generateToken(user)).thenReturn("mocked_jwt_token");
 
-        JwtAuthenticationResponse response = authService.signIn(request);
+        JwtAuthenticationResponse response = authService.signIn(signInRequest);
 
         assertNotNull(response);
         assertEquals("mocked_jwt_token", response.getToken());
@@ -96,15 +111,11 @@ class AuthServiceTest {
 
     @Test
     void signInWithInvalidCredentialsShouldThrowException() {
-        SignInRequest request = new SignInRequest();
-        request.setEmail("john@example.com");
-        request.setPassword("wrong_password");
-
         doThrow(new RuntimeException("Bad credentials"))
                 .when(authenticationManager)
                 .authenticate(any(UsernamePasswordAuthenticationToken.class));
 
-        assertThrows(RuntimeException.class, () -> authService.signIn(request));
+        assertThrows(RuntimeException.class, () -> authService.signIn(signInRequest));
         verify(jwtService, never()).generateToken(any());
     }
 }
