@@ -53,7 +53,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void signUp_ShouldCreateUserAndReturnToken() {
+    void signUpShouldCreateUserAndReturnToken() {
         SignUpRequest request = new SignUpRequest();
         request.setName("John");
         request.setLastName("Doe");
@@ -74,7 +74,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void signIn_ShouldAuthenticateAndReturnToken() {
+    void signInShouldAuthenticateAndReturnToken() {
         SignInRequest request = new SignInRequest();
         request.setEmail("john@example.com");
         request.setPassword("raw_password");
@@ -95,7 +95,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void signIn_WithInvalidCredentials_ShouldThrowException() {
+    void signInWithInvalidCredentialsShouldThrowException() {
         SignInRequest request = new SignInRequest();
         request.setEmail("john@example.com");
         request.setPassword("wrong_password");

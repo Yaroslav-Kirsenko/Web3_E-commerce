@@ -76,7 +76,7 @@ class UserServiceTest {
     }
 
     @Test
-    void getByEmail_WhenUserExists_ShouldReturnUser() {
+    void getByEmailWhenUserExistsShouldReturnUser() {
         when(repository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
         User result = userService.getByEmail(user.getEmail());
@@ -85,7 +85,7 @@ class UserServiceTest {
     }
 
     @Test
-    void getByEmail_WhenUserNotFound_ShouldThrowUsernameNotFoundException() {
+    void getByEmailWhenUserNotFoundShouldThrowUsernameNotFoundException() {
         when(repository.findByEmail("unknown@example.com")).thenReturn(Optional.empty());
 
         assertThrows(UsernameNotFoundException.class,
@@ -93,7 +93,7 @@ class UserServiceTest {
     }
 
     @Test
-    void userDetailsService_ShouldLoadUserByEmail() {
+    void userDetailsServiceShouldLoadUserByEmail() {
         when(repository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
         var uds = userService.userDetailsService();
@@ -103,7 +103,7 @@ class UserServiceTest {
     }
 
     @Test
-    void getCurrentUser_ShouldReturnAuthenticatedUser() {
+    void getCurrentUserShouldReturnAuthenticatedUser() {
         Authentication authentication = mock(Authentication.class);
         SecurityContext securityContext = mock(SecurityContext.class);
 
@@ -119,7 +119,7 @@ class UserServiceTest {
     }
 
     @Test
-    void getAdmin_ShouldSetRoleAdmin() {
+    void getAdminShouldSetRoleAdmin() {
         Authentication authentication = mock(Authentication.class);
         SecurityContext securityContext = mock(SecurityContext.class);
 

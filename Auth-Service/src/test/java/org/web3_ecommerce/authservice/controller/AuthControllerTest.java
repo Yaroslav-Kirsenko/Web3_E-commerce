@@ -5,24 +5,24 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.web3_ecommerce.authservice.config.JwtAuthenticationFilter;
+import org.web3_ecommerce.authservice.config.TestSecurityConfig;
 import org.web3_ecommerce.authservice.dto.JwtAuthenticationResponse;
 import org.web3_ecommerce.authservice.dto.SignInRequest;
 import org.web3_ecommerce.authservice.dto.SignUpRequest;
 import org.web3_ecommerce.authservice.service.AuthService;
 import org.web3_ecommerce.authservice.service.JwtService;
 import org.web3_ecommerce.authservice.service.UserService;
-import org.springframework.security.test.context.support.WithMockUser;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(AuthController.class)
+@Import(TestSecurityConfig.class)
 class AuthControllerTest {
 
     @Autowired
@@ -40,24 +40,19 @@ class AuthControllerTest {
     @MockBean
     private UserService userService;
 
-    @MockBean
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
-
     @Test
-    @WithMockUser
-    void signUp_ShouldReturn200AndToken() throws Exception {
+    void signUpShouldReturn200AndToken() throws Exception {
         SignUpRequest request = new SignUpRequest();
-        request.setName("John");
-        request.setLastName("Doe");
-        request.setEmail("john@example.com");
-        request.setPassword("password123");
+        request.setName("Danya");
+        request.setLastName("Demi");
+        request.setEmail("pedra@gmail.com");
+        request.setPassword("12345678");
 
         JwtAuthenticationResponse response = new JwtAuthenticationResponse("mocked_token");
 
         when(authService.signUp(any(SignUpRequest.class))).thenReturn(response);
 
         mockMvc.perform(post("/auth/sign-up")
-                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -65,8 +60,7 @@ class AuthControllerTest {
     }
 
     @Test
-    @WithMockUser
-    void signIn_ShouldReturn200AndToken() throws Exception {
+    void signInShouldReturn200AndToken() throws Exception {
         SignInRequest request = new SignInRequest();
         request.setEmail("john@example.com");
         request.setPassword("password123");
@@ -76,7 +70,6 @@ class AuthControllerTest {
         when(authService.signIn(any(SignInRequest.class))).thenReturn(response);
 
         mockMvc.perform(post("/auth/sign-in")
-                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -84,20 +77,16 @@ class AuthControllerTest {
     }
 
     @Test
-    @WithMockUser
-    void signUp_WithEmptyBody_ShouldReturn400() throws Exception {
+    void signUpWithEmptyBodyShouldReturn400() throws Exception {
         mockMvc.perform(post("/auth/sign-up")
-                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
-    @WithMockUser
-    void signIn_WithEmptyBody_ShouldReturn400() throws Exception {
+    void signInWithEmptyBodyShouldReturn400() throws Exception {
         mockMvc.perform(post("/auth/sign-in")
-                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());

@@ -35,7 +35,7 @@ class JwtServiceTest {
     }
 
     @Test
-    void generateToken_ShouldReturnNonEmptyToken() {
+    void generateTokenShouldReturnNonEmptyToken() {
         String token = jwtService.generateToken(testUser);
 
         assertNotNull(token);
@@ -43,7 +43,7 @@ class JwtServiceTest {
     }
 
     @Test
-    void extractUserName_ShouldReturnEmail() {
+    void extractUserNameShouldReturnEmail() {
         String token = jwtService.generateToken(testUser);
 
         String username = jwtService.extractUserName(token);
@@ -52,7 +52,7 @@ class JwtServiceTest {
     }
 
     @Test
-    void isTokenValid_WithValidToken_ShouldReturnTrue() {
+    void isTokenValidWithValidTokenShouldReturnTrue() {
         String token = jwtService.generateToken(testUser);
 
         boolean isValid = jwtService.isTokenValid(token, testUser);
@@ -61,7 +61,7 @@ class JwtServiceTest {
     }
 
     @Test
-    void isTokenValid_WithWrongUser_ShouldReturnFalse() {
+    void isTokenValidWithWrongUserShouldReturnFalse() {
         User anotherUser = User.builder()
                 .id(2L)
                 .name("Jane")
@@ -79,7 +79,7 @@ class JwtServiceTest {
     }
 
     @Test
-    void extractAllClaims_ShouldContainCustomFields() {
+    void extractAllClaimsShouldContainCustomFields() {
         String token = jwtService.generateToken(testUser);
 
         var claims = jwtService.extractAllClaims(token);
