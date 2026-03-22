@@ -1,11 +1,13 @@
 package org.web3_ecommerce.authservice.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,6 +16,7 @@ import org.web3_ecommerce.authservice.entity.Role;
 import org.web3_ecommerce.authservice.entity.User;
 import org.web3_ecommerce.authservice.repo.UserRepository;
 
+import java.io.IOException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,14 +34,18 @@ class UserServiceTest {
     private User user;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        var resource = new ClassPathResource("data/user.json");
+        var userData = mapper.readTree(resource.getInputStream());
+
         user = User.builder()
-                .id(1L)
-                .name("John")
-                .lastName("Doe")
-                .email("john@example.com")
+                .id(userData.get("id").asLong())
+                .name(userData.get("name").asText())
+                .lastName(userData.get("lastName").asText())
+                .email(userData.get("email").asText())
                 .password("encoded_password")
-                .role(Role.ROLE_USER)
+                .role(Role.valueOf(userData.get("role").asText()))
                 .build();
     }
 
@@ -71,7 +78,7 @@ class UserServiceTest {
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> userService.create(user));
 
-        assertEquals("Пользователь с таким email уже существует", ex.getMessage()); // вместо этого юзаешь log
+        assertEquals("Пользователь с таким email уже существует", ex.getMessage());
         verify(repository, never()).save(any());
     }
 
