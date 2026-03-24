@@ -1,0 +1,8 @@
+{
+  "id": 1,
+  "name": "Danya",
+  "lastName": "Demi",
+  "email": "pedra@gmail.com",
+  "password": "12345678",
+  "role": "ROLE_USER"
+}

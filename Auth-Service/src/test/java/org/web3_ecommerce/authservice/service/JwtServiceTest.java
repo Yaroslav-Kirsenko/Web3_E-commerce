@@ -1,0 +1,92 @@
+package org.web3_ecommerce.authservice.service;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.web3_ecommerce.authservice.entity.Role;
+import org.web3_ecommerce.authservice.entity.User;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@ExtendWith(MockitoExtension.class)
+class JwtServiceTest {
+
+    private JwtService jwtService;
+
+    private User testUser;
+
+    private String testKey = "dGVzdC1zZWNyZXQta2V5LXRlc3Qtc2VjcmV0LWtleS10ZXN0LXNlY3JldC1rZXk";
+
+    @BeforeEach
+    void setUp() {
+        jwtService = new JwtService();
+        ReflectionTestUtils.setField(jwtService, "jwtSigningKey", testKey);
+
+        testUser = User.builder()
+                .id(1L)
+                .name("John")
+                .lastName("Doe")
+                .email("john@example.com")
+                .password("encoded_password")
+                .role(Role.ROLE_USER)
+                .build();
+    }
+
+    @Test
+    void generateTokenShouldReturnNonEmptyToken() {
+        String token = jwtService.generateToken(testUser);
+
+        assertNotNull(token);
+        assertFalse(token.isEmpty());
+    }
+
+    @Test
+    void extractUserNameShouldReturnEmail() {
+        String token = jwtService.generateToken(testUser);
+
+        String username = jwtService.extractUserName(token);
+
+        assertEquals(testUser.getEmail(), username);
+    }
+
+    @Test
+    void isTokenValidWithValidTokenShouldReturnTrue() {
+        String token = jwtService.generateToken(testUser);
+
+        boolean isValid = jwtService.isTokenValid(token, testUser);
+
+        assertTrue(isValid);
+    }
+
+    @Test
+    void isTokenValidWithWrongUserShouldReturnFalse() {
+        User anotherUser = User.builder()
+                .id(2L)
+                .name("Jane")
+                .lastName("Smith")
+                .email("jane@example.com")
+                .password("pass")
+                .role(Role.ROLE_USER)
+                .build();
+
+        String token = jwtService.generateToken(testUser);
+
+        boolean isValid = jwtService.isTokenValid(token, anotherUser);
+
+        assertFalse(isValid);
+    }
+
+    @Test
+    void extractAllClaimsShouldContainCustomFields() {
+        String token = jwtService.generateToken(testUser);
+
+        var claims = jwtService.extractAllClaims(token);
+
+        assertEquals(testUser.getId(), ((Number) claims.get("id")).longValue());
+        assertEquals(testUser.getName(), claims.get("name"));
+        assertEquals(testUser.getLastName(), claims.get("lastName"));
+        assertEquals(testUser.getEmail(), claims.get("email"));
+    }
+}

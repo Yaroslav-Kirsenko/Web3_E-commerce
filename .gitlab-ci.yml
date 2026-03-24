@@ -32,7 +32,10 @@ test:
   artifacts:
     when: always
     reports:
-      junit: target/surefire-reports/TEST-*.xml
+      junit:
+        - "**/target/surefire-reports/TEST-*.xml"
+    paths:
+      - "**/target/surefire-reports/"
 
 package:
   stage: package
@@ -40,4 +43,4 @@ package:
     - mvn package -DskipTests
   artifacts:
     paths:
-      - target/*.jar
+      - "**/target/*.jar"
