@@ -19,6 +19,7 @@
     <modules>
         <module>Auth-Service</module>
         <module>Catalog-Service</module>
+        <module>Gateway-Service</module>
     </modules>
 
     <dependencyManagement>

@@ -22,21 +22,15 @@ public class AdminCatalogController {
     private final CategoryService categoryService;
     private final StoreService storeService;
 
-    // 🛍️ PRODUCT
-
     @PostMapping("/products")
     public ProductResponseDTO createProduct(@RequestBody ProductRequestDTO dto) {
         return productService.create(dto);
     }
 
-    // 📂 CATEGORY
-
     @PostMapping("/categories")
     public Category createCategory(@RequestBody Category category) {
         return categoryService.create(category);
     }
-
-    // 🏪 STORE
 
     @PostMapping("/stores")
     public Store createStore(@RequestBody Store store) {
