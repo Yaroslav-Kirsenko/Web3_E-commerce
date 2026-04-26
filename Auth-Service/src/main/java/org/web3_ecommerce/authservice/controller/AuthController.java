@@ -9,7 +9,7 @@ import org.web3_ecommerce.authservice.dto.SignUpRequest;
 import org.web3_ecommerce.authservice.service.AuthService;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
 

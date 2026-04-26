@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
@@ -14,6 +16,7 @@ import org.web3_ecommerce.authservice.config.TestSecurityConfig;
 import org.web3_ecommerce.authservice.dto.JwtAuthenticationResponse;
 import org.web3_ecommerce.authservice.dto.SignInRequest;
 import org.web3_ecommerce.authservice.dto.SignUpRequest;
+import org.web3_ecommerce.authservice.repo.TokenRepository;
 import org.web3_ecommerce.authservice.service.AuthService;
 import org.web3_ecommerce.authservice.service.JwtService;
 import org.web3_ecommerce.authservice.service.UserService;
@@ -25,8 +28,11 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(AuthController.class)
-@Import(TestSecurityConfig.class)
+@WebMvcTest(
+        controllers = AuthController.class,
+        useDefaultFilters = false
+)
+@Import({AuthController.class, TestSecurityConfig.class})
 class AuthControllerTest {
 
     @Autowired
@@ -43,6 +49,9 @@ class AuthControllerTest {
 
     @MockBean
     private UserService userService;
+
+    @MockBean
+    private TokenRepository tokenRepository;
 
     private SignUpRequest signUpRequest;
     private SignInRequest signInRequest;
@@ -69,7 +78,7 @@ class AuthControllerTest {
         JwtAuthenticationResponse response = new JwtAuthenticationResponse("mocked_token");
         when(authService.signUp(any(SignUpRequest.class))).thenReturn(response);
 
-        mockMvc.perform(post("/auth/sign-up")
+        mockMvc.perform(post("/api/auth/sign-up")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(signUpRequest)))
                 .andExpect(status().isOk())
@@ -81,7 +90,7 @@ class AuthControllerTest {
         JwtAuthenticationResponse response = new JwtAuthenticationResponse("mocked_token");
         when(authService.signIn(any(SignInRequest.class))).thenReturn(response);
 
-        mockMvc.perform(post("/auth/sign-in")
+        mockMvc.perform(post("/api/auth/sign-in")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(signInRequest)))
                 .andExpect(status().isOk())
@@ -90,7 +99,7 @@ class AuthControllerTest {
 
     @Test
     void signUpWithEmptyBodyShouldReturn400() throws Exception {
-        mockMvc.perform(post("/auth/sign-up")
+        mockMvc.perform(post("/api/auth/sign-up")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
@@ -98,7 +107,7 @@ class AuthControllerTest {
 
     @Test
     void signInWithEmptyBodyShouldReturn400() throws Exception {
-        mockMvc.perform(post("/auth/sign-in")
+        mockMvc.perform(post("/api/auth/sign-in")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());

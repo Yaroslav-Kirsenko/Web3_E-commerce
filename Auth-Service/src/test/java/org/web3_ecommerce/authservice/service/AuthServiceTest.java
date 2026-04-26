@@ -17,6 +17,7 @@ import org.web3_ecommerce.authservice.dto.SignInRequest;
 import org.web3_ecommerce.authservice.dto.SignUpRequest;
 import org.web3_ecommerce.authservice.entity.Role;
 import org.web3_ecommerce.authservice.entity.User;
+import org.web3_ecommerce.authservice.repo.TokenRepository;
 
 import java.io.IOException;
 
@@ -38,6 +39,9 @@ class AuthServiceTest {
 
     @Mock
     private AuthenticationManager authenticationManager;
+
+    @Mock  // ← ДОБАВИТЬ ЭТО
+    private TokenRepository tokenRepository;
 
     @InjectMocks
     private AuthService authService;
