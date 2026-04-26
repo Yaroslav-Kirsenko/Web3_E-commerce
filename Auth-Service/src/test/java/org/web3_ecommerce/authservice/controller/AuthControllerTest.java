@@ -28,8 +28,11 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(AuthController.class)
-@Import(TestSecurityConfig.class)
+@WebMvcTest(
+        controllers = AuthController.class,
+        useDefaultFilters = false
+)
+@Import({AuthController.class, TestSecurityConfig.class})
 class AuthControllerTest {
 
     @Autowired
