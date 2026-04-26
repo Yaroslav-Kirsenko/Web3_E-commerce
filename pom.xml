@@ -20,6 +20,7 @@
         <module>Auth-Service</module>
         <module>Catalog-Service</module>
         <module>Gateway-Service</module>
+        <module>Scraper-Service</module>
     </modules>
 
     <dependencyManagement>
