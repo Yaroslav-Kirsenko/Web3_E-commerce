@@ -78,7 +78,7 @@ class AuthControllerTest {
         JwtAuthenticationResponse response = new JwtAuthenticationResponse("mocked_token");
         when(authService.signUp(any(SignUpRequest.class))).thenReturn(response);
 
-        mockMvc.perform(post("/auth/sign-up")
+        mockMvc.perform(post("/api/auth/sign-up")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(signUpRequest)))
                 .andExpect(status().isOk())
@@ -90,7 +90,7 @@ class AuthControllerTest {
         JwtAuthenticationResponse response = new JwtAuthenticationResponse("mocked_token");
         when(authService.signIn(any(SignInRequest.class))).thenReturn(response);
 
-        mockMvc.perform(post("/auth/sign-in")
+        mockMvc.perform(post("/api/auth/sign-in")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(signInRequest)))
                 .andExpect(status().isOk())
@@ -99,7 +99,7 @@ class AuthControllerTest {
 
     @Test
     void signUpWithEmptyBodyShouldReturn400() throws Exception {
-        mockMvc.perform(post("/auth/sign-up")
+        mockMvc.perform(post("/api/auth/sign-up")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
@@ -107,7 +107,7 @@ class AuthControllerTest {
 
     @Test
     void signInWithEmptyBodyShouldReturn400() throws Exception {
-        mockMvc.perform(post("/auth/sign-in")
+        mockMvc.perform(post("/api/auth/sign-in")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
