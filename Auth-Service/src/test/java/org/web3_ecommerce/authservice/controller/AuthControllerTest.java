@@ -16,6 +16,7 @@ import org.web3_ecommerce.authservice.config.TestSecurityConfig;
 import org.web3_ecommerce.authservice.dto.JwtAuthenticationResponse;
 import org.web3_ecommerce.authservice.dto.SignInRequest;
 import org.web3_ecommerce.authservice.dto.SignUpRequest;
+import org.web3_ecommerce.authservice.repo.TokenRepository;
 import org.web3_ecommerce.authservice.service.AuthService;
 import org.web3_ecommerce.authservice.service.JwtService;
 import org.web3_ecommerce.authservice.service.UserService;
@@ -50,6 +51,9 @@ class AuthControllerTest {
 
     @MockBean
     private UserService userService;
+
+    @MockBean
+    private TokenRepository tokenRepository;
 
     private SignUpRequest signUpRequest;
     private SignInRequest signInRequest;
